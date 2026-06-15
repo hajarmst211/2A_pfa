@@ -1,0 +1,25 @@
+# --- Core AI Orchestration ---
+langchain==0.2.11
+langgraph==0.1.17
+langchain-openai==0.1.17
+langchain-anthropic==0.1.20
+langchain-community==0.2.10
+
+# --- Database & SQL (SQLite natif Python, pas besoin de driver externe) ---
+sqlalchemy==2.0.31
+# psycopg2-binary   ← SUPPRIMÉ (était pour PostgreSQL)
+# pgvector          ← SUPPRIMÉ (était pour PostgreSQL)
+
+# --- Data Science & Analysis ---
+pandas==2.2.2
+numpy==1.26.4
+plotly==5.22.0
+
+# --- UI & Frontend ---
+streamlit==1.37.0
+streamlit-chat==0.1.1
+
+# --- Utilities ---
+python-dotenv==1.0.1
+pydantic==2.8.2
+pydantic-settings==2.3.4

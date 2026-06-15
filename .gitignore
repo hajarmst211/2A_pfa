@@ -1,0 +1,5 @@
+.venv/*
+autonomous_bi_analyste_pfa/data
+
+autonomous_bi_analyste_pfa/olist.db
+autonomous_bi_analyste_pfa/metrics.db

@@ -1,0 +1,7 @@
+.git/
+.venv/
+notes.md
+ecommerce.db
+.env
+
+*__pycache__
