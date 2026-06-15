@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Send, Sparkles } from 'lucide-react'
+import { Send, Sparkles, Loader2 } from 'lucide-react'
 
 export default function QueryInput({ onAsk, disabled }) {
   const [value, setValue] = useState('')
@@ -29,8 +29,8 @@ export default function QueryInput({ onAsk, disabled }) {
         disabled={disabled || !value.trim()}
         className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed"
       >
-        <Send size={15} />
-        Analyze
+        {disabled ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+        {disabled ? 'Processing...' : 'Analyze'}
       </button>
     </div>
   )

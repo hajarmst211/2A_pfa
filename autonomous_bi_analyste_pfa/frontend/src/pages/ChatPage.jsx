@@ -1,22 +1,30 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { Sparkles, Brain, Database, LineChart, Lightbulb } from 'lucide-react'
 import QueryInput from '../components/QueryInput.jsx'
-import AgentProgress from '../components/AgentProgress.jsx'
+import QueryStatus from '../components/QueryStatus.jsx'
 import ResultTabs from '../components/ResultTabs.jsx'
 import useAgentQuery from '../hooks/useAgentQuery.js'
 
 export default function ChatPage() {
-  const { status, progress, result, error, connected, ask, steps, reset } = useAgentQuery()
+  const { phase, connectionState, progress, result, error, startTime, elapsed, steps, ask } = useAgentQuery()
   const [queryId, setQueryId] = useState(null)
+  const lastQuestion = useRef('')
 
   const handleAsk = useCallback((question) => {
+    lastQuestion.current = question
     setQueryId(null)
     ask(question, (res) => {
       setQueryId(res.query_id)
     })
   }, [ask])
 
-  const isRunning = status === 'running'
+  const handleRetry = useCallback(() => {
+    if (lastQuestion.current) {
+      handleAsk(lastQuestion.current)
+    }
+  }, [handleAsk])
+
+  const showResults = result && phase === 'done'
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
@@ -39,26 +47,29 @@ export default function ChatPage() {
       </div>
 
       <div className="mb-4">
-        <QueryInput onAsk={handleAsk} disabled={isRunning} />
+        <QueryInput onAsk={handleAsk} disabled={phase === 'sending' || phase === 'running'} />
       </div>
 
-      {error && (
-        <div className="mb-4 bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-700">
-          {error}
-        </div>
-      )}
-
-      {isRunning && (
+      {phase !== 'idle' && (
         <div className="mb-4">
-          <AgentProgress progress={progress} steps={steps} />
+          <QueryStatus
+            phase={phase}
+            connectionState={connectionState}
+            progress={progress}
+            steps={steps}
+            startTime={startTime}
+            elapsed={elapsed}
+            error={error}
+            onRetry={handleRetry}
+          />
         </div>
       )}
 
-      {result && !isRunning && (
+      {showResults && (
         <ResultTabs result={result} queryId={queryId} />
       )}
 
-      {!result && !isRunning && !error && (
+      {phase === 'idle' && (
         <div className="text-center py-16">
           <Sparkles size={40} className="mx-auto text-slate-300 mb-4" />
           <p className="text-slate-400 text-sm">Ask a business question to get started.</p>

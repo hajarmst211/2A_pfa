@@ -2,76 +2,127 @@ import { useState, useCallback, useRef, useEffect } from 'react'
 import useWebSocket from './useWebSocket.js'
 
 const STEPS = [
-  { key: 'orchestrate', label: 'Orchestrate' },
-  { key: 'get_schema', label: 'Schema' },
-  { key: 'generate_sql', label: 'Generate SQL' },
-  { key: 'validate_sql', label: 'Validate' },
-  { key: 'double_check', label: 'Double Check' },
-  { key: 'execute_sql', label: 'Execute' },
-  { key: 'analyze', label: 'Analyze' },
-  { key: 'strategize', label: 'Strategize' },
+  { key: 'orchestrate',  label: 'Understanding question' },
+  { key: 'get_schema',   label: 'Reading database schema' },
+  { key: 'generate_sql', label: 'Generating SQL query' },
+  { key: 'validate_sql', label: 'Validating SQL' },
+  { key: 'double_check', label: 'Double-checking query' },
+  { key: 'execute_sql',  label: 'Running query' },
+  { key: 'analyze',      label: 'Analyzing results' },
+  { key: 'strategize',   label: 'Formulating recommendations' },
 ]
 
 const STEP_ORDER = STEPS.map(s => s.key)
 
 export default function useAgentQuery() {
-  const { connected, connect, send, disconnect } = useWebSocket()
+  const { connectionState, connect, send, disconnect } = useWebSocket()
   const [state, setState] = useState({
-    status: 'idle',
+    phase: 'idle',
     progress: [],
-    currentStep: null,
     result: null,
     error: null,
+    startTime: null,
   })
+  const [elapsed, setElapsed] = useState(0)
+  const timerRef = useRef(null)
   const onResultRef = useRef(null)
+  const progressRef = useRef([])
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current)
+      timerRef.current = null
+    }
+  }, [])
+
+  const startTimer = useCallback((start) => {
+    clearTimer()
+    setElapsed(0)
+    timerRef.current = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - start) / 1000))
+    }, 1000)
+  }, [clearTimer])
 
   const handleMessage = useCallback((data) => {
     if (data.type === 'progress') {
-      setState(prev => {
-        const idx = STEP_ORDER.indexOf(data.node)
-        const stepLabel = STEPS.find(s => s.key === data.node)?.label || data.node
-        const detail = data.detail || (data.status === 'completed' ? 'Done' : 'Running...')
-        const step = { key: data.node, label: stepLabel, status: data.status, detail }
+      progressRef.current = progressRef.current.filter(p => p.key !== data.node)
+      const step = {
+        key: data.node,
+        label: STEPS.find(s => s.key === data.node)?.label || data.node,
+        status: data.status,
+        detail: data.detail,
+      }
+      progressRef.current = [...progressRef.current, step]
 
-        const existing = prev.progress.findIndex(p => p.key === data.node)
-        const next = [...prev.progress]
-        if (existing >= 0) {
-          next[existing] = step
-        } else {
-          next.push(step)
-        }
-
-        return {
-          ...prev,
-          status: 'running',
-          progress: next,
-          currentStep: data.node,
-        }
-      })
+      setState(prev => ({
+        ...prev,
+        phase: 'running',
+        progress: progressRef.current,
+      }))
     } else if (data.type === 'result') {
-      setState(prev => ({ ...prev, status: 'done', result: data }))
+      clearTimer()
+      setState(prev => ({ ...prev, phase: 'done', result: data, progress: progressRef.current }))
       onResultRef.current?.(data)
       disconnect()
     } else if (data.type === 'error') {
-      setState(prev => ({ ...prev, status: 'error', error: data.message }))
+      clearTimer()
+      setState(prev => ({ ...prev, phase: 'error', error: data.message }))
       disconnect()
     }
-  }, [disconnect])
+  }, [clearTimer, disconnect])
 
   useEffect(() => {
     connect(handleMessage)
-    return () => disconnect()
-  }, [connect, disconnect, handleMessage])
+    return () => {
+      disconnect()
+      clearTimer()
+    }
+  }, [connect, disconnect, handleMessage, clearTimer])
+
+  useEffect(() => {
+    if (state.phase === 'sending' && connectionState === 'disconnected') {
+      const timer = setTimeout(() => {
+        setState(prev => {
+          if (prev.phase === 'sending') {
+            return { ...prev, phase: 'error', error: 'Could not connect to the server.' }
+          }
+          return prev
+        })
+      }, 8000)
+      return () => clearTimeout(timer)
+    }
+  }, [state.phase, connectionState])
 
   const ask = useCallback((question, onResult) => {
     onResultRef.current = onResult || null
-    setState({ status: 'running', progress: [], currentStep: null, result: null, error: null })
+    progressRef.current = []
+    clearTimer()
+    const now = Date.now()
+    startTimer(now)
+    setState({
+      phase: 'sending',
+      progress: [],
+      result: null,
+      error: null,
+      startTime: now,
+    })
+    setElapsed(0)
     send({ type: 'query', question })
-  }, [send])
+  }, [send, clearTimer, startTimer])
 
   const reset = useCallback(() => {
-    setState({ status: 'idle', progress: [], currentStep: null, result: null, error: null })
-  }, [])
+    clearTimer()
+    setElapsed(0)
+    progressRef.current = []
+    setState({ phase: 'idle', progress: [], result: null, error: null, startTime: null })
+  }, [clearTimer])
 
-  return { ...state, connected, ask, reset, steps: STEPS }
+  return {
+    ...state,
+    elapsed,
+    connectionState,
+    ask,
+    reset,
+    steps: STEPS,
+  }
 }
