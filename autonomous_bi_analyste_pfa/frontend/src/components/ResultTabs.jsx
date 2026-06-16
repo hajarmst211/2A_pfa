@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Code2, Table2, BarChart3, ScrollText, Lightbulb } from 'lucide-react'
 import SqlBlock from './SqlBlock.jsx'
 import DataTable from './DataTable.jsx'
@@ -18,6 +18,10 @@ const TABS = [
 export default function ResultTabs({ result, queryId, onSqlChange, onRunSql }) {
   const [active, setActive] = useState('sql')
   const [editedSql, setEditedSql] = useState('')
+
+  useEffect(() => {
+    setEditedSql('')
+  }, [result?.sql, result?.data])
 
   if (!result) return null
 

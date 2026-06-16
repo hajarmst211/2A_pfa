@@ -119,19 +119,19 @@ export default function useAgentQuery() {
     clearTimer()
     const now = Date.now()
     startTimer(now)
-    setState({
-      phase: 'sending',
+    setState(prev => ({
+      ...prev,
+      phase: 'running',
       progress: [],
-      result: null,
       error: null,
       startTime: now,
-    })
+    }))
     setElapsed(0)
-    
+
     if (connectionState === 'disconnected') {
       connect(handleMessage)
     }
-    
+
     send({ type: 'execute_sql', sql, question })
   }, [send, clearTimer, startTimer, connectionState, connect, handleMessage])
 

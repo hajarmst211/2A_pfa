@@ -38,7 +38,7 @@ export default function ChatPage() {
     })
   }, [executeSql])
 
-  const showResults = result && phase === 'done'
+  const showResults = result && (phase === 'done' || phase === 'running')
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
