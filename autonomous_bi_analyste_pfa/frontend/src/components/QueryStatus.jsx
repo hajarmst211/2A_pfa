@@ -18,13 +18,13 @@ const CONN_INDICATOR = {
 
 const STEP_ICONS = {
   completed: CheckCircle2,
-  running:   Loader2,
+  started:   Loader2,
   pending:   Circle,
 }
 
 const STEP_COLORS = {
   completed: 'text-emerald-500',
-  running:   'text-blue-500',
+  started:   'text-blue-500',
   pending:   'text-slate-300',
 }
 
@@ -128,9 +128,9 @@ export default function QueryStatus({
             {steps.map((step) => {
               const p = progress.find(x => x.key === step.key)
               const status = p?.status || 'pending'
-              const Icon = STEP_ICONS[status]
-              const color = STEP_COLORS[status]
-              const isActive = status === 'running'
+              const Icon = STEP_ICONS[status] || Circle
+              const color = STEP_COLORS[status] || 'text-slate-300'
+              const isActive = status === 'started'
 
               return (
                 <div key={step.key} className="flex items-center gap-2.5">

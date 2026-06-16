@@ -63,13 +63,11 @@ export default function useAgentQuery() {
       clearTimer()
       setState(prev => ({ ...prev, phase: 'done', result: data, progress: progressRef.current }))
       onResultRef.current?.(data)
-      disconnect()
     } else if (data.type === 'error') {
       clearTimer()
       setState(prev => ({ ...prev, phase: 'error', error: data.message }))
-      disconnect()
     }
-  }, [clearTimer, disconnect])
+  }, [clearTimer])
 
   useEffect(() => {
     connect(handleMessage)
@@ -107,8 +105,13 @@ export default function useAgentQuery() {
       startTime: now,
     })
     setElapsed(0)
+    
+    if (connectionState === 'disconnected') {
+      connect(handleMessage)
+    }
+    
     send({ type: 'query', question })
-  }, [send, clearTimer, startTimer])
+  }, [send, clearTimer, startTimer, connectionState, connect, handleMessage])
 
   const reset = useCallback(() => {
     clearTimer()
