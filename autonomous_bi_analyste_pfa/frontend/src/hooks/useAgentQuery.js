@@ -113,6 +113,28 @@ export default function useAgentQuery() {
     send({ type: 'query', question })
   }, [send, clearTimer, startTimer, connectionState, connect, handleMessage])
 
+  const executeSql = useCallback((sql, question, onResult) => {
+    onResultRef.current = onResult || null
+    progressRef.current = []
+    clearTimer()
+    const now = Date.now()
+    startTimer(now)
+    setState({
+      phase: 'sending',
+      progress: [],
+      result: null,
+      error: null,
+      startTime: now,
+    })
+    setElapsed(0)
+    
+    if (connectionState === 'disconnected') {
+      connect(handleMessage)
+    }
+    
+    send({ type: 'execute_sql', sql, question })
+  }, [send, clearTimer, startTimer, connectionState, connect, handleMessage])
+
   const reset = useCallback(() => {
     clearTimer()
     setElapsed(0)
@@ -125,6 +147,7 @@ export default function useAgentQuery() {
     elapsed,
     connectionState,
     ask,
+    executeSql,
     reset,
     steps: STEPS,
   }

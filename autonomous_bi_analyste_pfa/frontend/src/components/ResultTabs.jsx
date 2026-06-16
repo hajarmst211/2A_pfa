@@ -15,12 +15,25 @@ const TABS = [
   { key: 'strategy', label: 'Recommendations', icon: Lightbulb },
 ]
 
-export default function ResultTabs({ result, queryId }) {
+export default function ResultTabs({ result, queryId, onSqlChange, onRunSql }) {
   const [active, setActive] = useState('sql')
+  const [editedSql, setEditedSql] = useState('')
 
   if (!result) return null
 
   const { sql, data, analysis, strategy, valid, attempts } = result
+
+  const displaySql = editedSql || sql
+
+  const handleSqlChange = (newSql) => {
+    setEditedSql(newSql)
+    onSqlChange?.(newSql)
+  }
+
+  const handleRunSql = (newSql) => {
+    setActive('sql')
+    onRunSql?.(newSql)
+  }
 
   return (
     <div>
@@ -46,7 +59,15 @@ export default function ResultTabs({ result, queryId }) {
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        {active === 'sql' && <SqlBlock sql={sql} attempts={attempts} valid={valid} />}
+        {active === 'sql' && (
+          <SqlBlock
+            sql={displaySql}
+            attempts={attempts}
+            valid={valid}
+            onSqlChange={handleSqlChange}
+            onRunSql={handleRunSql}
+          />
+        )}
         {active === 'data' && <DataTable data={data} />}
         {active === 'chart' && <ChartView data={data} analysis={analysis} />}
         {active === 'analysis' && <AnalysisCard analysis={analysis} />}

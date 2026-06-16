@@ -6,13 +6,15 @@ import ResultTabs from '../components/ResultTabs.jsx'
 import useAgentQuery from '../hooks/useAgentQuery.js'
 
 export default function ChatPage() {
-  const { phase, connectionState, progress, result, error, startTime, elapsed, steps, ask } = useAgentQuery()
+  const { phase, connectionState, progress, result, error, startTime, elapsed, steps, ask, executeSql } = useAgentQuery()
   const [queryId, setQueryId] = useState(null)
+  const [editedSql, setEditedSql] = useState('')
   const lastQuestion = useRef('')
 
   const handleAsk = useCallback((question) => {
     lastQuestion.current = question
     setQueryId(null)
+    setEditedSql('')
     ask(question, (res) => {
       setQueryId(res.query_id)
     })
@@ -23,6 +25,18 @@ export default function ChatPage() {
       handleAsk(lastQuestion.current)
     }
   }, [handleAsk])
+
+  const handleSqlChange = useCallback((sql) => {
+    setEditedSql(sql)
+  }, [])
+
+  const handleRunSql = useCallback((sql) => {
+    const question = lastQuestion.current
+    if (!sql || !question) return
+    executeSql(sql, question, (res) => {
+      setQueryId(res.query_id)
+    })
+  }, [executeSql])
 
   const showResults = result && phase === 'done'
 
@@ -66,7 +80,7 @@ export default function ChatPage() {
       )}
 
       {showResults && (
-        <ResultTabs result={result} queryId={queryId} />
+        <ResultTabs result={result} queryId={queryId} onSqlChange={handleSqlChange} onRunSql={handleRunSql} />
       )}
 
       {phase === 'idle' && (
