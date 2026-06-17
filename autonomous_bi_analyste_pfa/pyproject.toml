@@ -1,0 +1,21 @@
+[project]
+name = "autonomous-bi-analyste-pfa"
+version = "0.1.0"
+description = "Autonomous BI Analyst — Multi-agent system for Olist e-commerce data"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "websockets>=13.0",
+    "langchain==0.2.11",
+    "langgraph==0.1.17",
+    "langchain-openai==0.1.17",
+    "langchain-community==0.2.10",
+    "sqlalchemy==2.0.31",
+    "pandas>=2.2.3",
+    "numpy==1.26.4",
+    "plotly==5.22.0",
+    "python-dotenv==1.0.1",
+    "pydantic==2.8.2",
+]

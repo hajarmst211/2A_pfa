@@ -11,7 +11,7 @@ sqlalchemy==2.0.31
 # pgvector          ← SUPPRIMÉ (était pour PostgreSQL)
 
 # --- Data Science & Analysis ---
-pandas==2.2.2
+pandas>=2.2.3
 numpy==1.26.4
 plotly==5.22.0
 

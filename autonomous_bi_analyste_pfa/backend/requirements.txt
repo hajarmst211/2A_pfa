@@ -1,0 +1,22 @@
+# --- API Server ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+websockets>=13.0
+
+# --- Core AI Orchestration ---
+langchain==0.2.11
+langgraph==0.1.17
+langchain-openai==0.1.17
+langchain-community==0.2.10
+
+# --- Database ---
+sqlalchemy==2.0.31
+
+# --- Data Science & Analysis ---
+pandas>=2.2.3
+numpy==1.26.4
+plotly==5.22.0
+
+# --- Utilities ---
+python-dotenv==1.0.1
+pydantic==2.8.2

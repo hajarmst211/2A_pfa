@@ -77,17 +77,19 @@ def validate_api_key(api_key: Optional[str]) -> bool:
     return True
 
 
-def get_client_ip() -> str:
-    import streamlit as st
-    try:
-        if hasattr(st, 'context') and hasattr(st.context, 'headers'):
-            headers = st.context.headers
-            if 'X-Forwarded-For' in headers:
-                return headers['X-Forwarded-For'].split(',')[0].strip()
-            if 'X-Real-IP' in headers:
-                return headers['X-Real-IP'].strip()
-    except Exception:
-        pass
+async def get_client_ip(request=None) -> str:
+    if request is not None:
+        try:
+            forwarded = request.headers.get("X-Forwarded-For")
+            if forwarded:
+                return forwarded.split(",")[0].strip()
+            real_ip = request.headers.get("X-Real-IP")
+            if real_ip:
+                return real_ip.strip()
+            if request.client:
+                return request.client.host
+        except Exception:
+            pass
     return "127.0.0.1"
 
 
